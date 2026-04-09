@@ -31,7 +31,7 @@ html, body {
   height:100%;
 }
 
-/* Фильтры */
+/* Фильтры (десктоп) */
 #kvsaas__cms-filter-panel {
   position:absolute;
   top:10px;
@@ -63,7 +63,7 @@ html, body {
   font-size:14px;
 }
 
-/* Сайдбар */
+/* Сайдбар (десктоп) */
 #kvsaas__cms-sidebar {
   width:360px;
   max-width:100%;
@@ -71,6 +71,7 @@ html, body {
   display:flex;
   flex-direction:column;
   position:relative;
+  z-index:1500;
 }
 
 #kvsaas__cms-toggle-sidebar {
@@ -136,6 +137,7 @@ html, body {
   line-height:1.2em;
   width:100%;
   position:relative;
+  z-index:2000;
 }
 
 .kvsaas__cms-card-active {
@@ -300,11 +302,180 @@ html, body {
   padding:2px 6px;
   border-radius:4px;
   font-size:12px;
-
-  /* 🔥 Исправление: фиксированная ширина + запрет переноса */
   width:60px;
   text-align:center;
   white-space:nowrap;
+}
+
+/* Кнопка "Назад" */
+.kvsaas__cms-back-btn {
+  display:none;
+  border:none;
+  background:transparent;
+  color:#007bff;
+  font-size:14px;
+  padding:0;
+  margin-bottom:4px;
+  align-self:flex-start;
+}
+
+/* Модалка фильтров */
+#kvsaas__cms-filter-modal-overlay {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.4);
+  z-index:3000;
+  align-items:center;
+  justify-content:center;
+}
+
+#kvsaas__cms-filter-modal {
+  background:white;
+  border-radius:10px;
+  padding:12px;
+  width:90%;
+  max-width:360px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.25);
+}
+
+#kvsaas__cms-filter-modal h4 {
+  margin:0 0 8px 0;
+}
+
+#kvsaas__cms-filter-modal .row {
+  margin-bottom:6px;
+}
+
+/* Мобильный UI — до 600px */
+@media (max-width: 600px) {
+
+  #kvsaas__cms-app {
+    flex-direction:column;
+  }
+
+  #kvsaas__cms-map-container {
+    position:absolute;
+    top:0; left:0;
+    width:100%;
+    height:100%;
+  }
+
+  /* Нижняя панель */
+  #kvsaas__cms-sidebar {
+    position:absolute;
+    bottom:0;
+    left:0;
+    width:100%;
+    height:45%;
+    max-height:70%;
+    background:#f4f4f4;
+    border-top-left-radius:12px;
+    border-top-right-radius:12px;
+    box-shadow:0 -4px 12px rgba(0,0,0,0.15);
+    display:flex;
+    flex-direction:column;
+    transition:transform 0.25s ease;
+    transform:translateY(55%);
+    touch-action:none;
+    z-index:2000;
+  }
+
+  #kvsaas__cms-toggle-sidebar {
+    width:100%;
+    border-radius:0;
+    margin:0;
+    padding:10px 12px;
+    font-size:15px;
+    position:relative;
+  }
+
+  #kvsaas__cms-toggle-sidebar::before {
+    content:"";
+    position:absolute;
+    top:4px;
+    left:50%;
+    transform:translateX(-50%);
+    width:40px;
+    height:4px;
+    border-radius:2px;
+    background:#ddd;
+  }
+
+  #kvsaas__cms-container-list {
+    flex:1;
+    overflow-y:auto;
+    padding:8px;
+  }
+
+  #kvsaas__cms-container-card,
+  #kvsaas__cms-active-card {
+    padding:8px;
+  }
+
+  .kvsaas__cms-card {
+    width:100%;
+    border-radius:10px;
+  }
+
+  /* Фильтры: только кнопка + сдвиг вправо */
+  #kvsaas__cms-filter-panel {
+    top:10px;
+    left:15% !important;
+    padding:4px 8px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    width:auto;
+  }
+
+  #kvsaas__cms-filter-panel > *:not(#kvsaas__cms-openFilterModal) {
+    display:none;
+  }
+
+  #kvsaas__cms-openFilterModal {
+    display:block;
+    font-size:13px;
+  }
+
+  /* Чекбокс: сдвиг вправо */
+  #kvsaas__cms-showSteps-wrapper {
+    top:60px;
+    left:15% !important;
+    padding:4px 6px;
+    font-size:13px;
+  }
+
+  .kvsaas__cms-distance-tag {
+    font-size:12px;
+    padding:2px 6px;
+  }
+
+  .kvsaas__cms-marker-circle {
+    width:14px;
+    height:14px;
+  }
+
+  .kvsaas__cms-marker-number-blue,
+  .kvsaas__cms-marker-number-orange {
+    font-size:12px;
+    padding:2px 4px;
+  }
+
+  .kvsaas__cms-driver-pin {
+    width:32px;
+    height:32px;
+  }
+
+  .kvsaas__cms-driver-pin-label {
+    width:55px;
+    font-size:11px;
+    top:-24px;
+  }
+
+  .kvsaas__cms-back-btn {
+    display:inline-flex;
+  }
 }
 </style>
 </head>
@@ -327,6 +498,7 @@ html, body {
         <option value="ТО требуется">ТО требуется</option>
       </select>
       <button id="kvsaas__cms-applyFilter">Применить</button>
+      <button id="kvsaas__cms-openFilterModal">Фильтры</button>
     </div>
 
     <label id="kvsaas__cms-showSteps-wrapper">
@@ -340,7 +512,6 @@ html, body {
   </div>
 
   <div id="kvsaas__cms-sidebar">
-
     <button id="kvsaas__cms-toggle-sidebar">
       Список контейнеров <span id="kvsaas__cms-counter">0</span>
     </button>
@@ -350,7 +521,36 @@ html, body {
     <div id="kvsaas__cms-container-card"></div>
 
     <div id="kvsaas__cms-active-card"></div>
+  </div>
+</div>
 
+<!-- Модалка фильтров -->
+<div id="kvsaas__cms-filter-modal-overlay">
+  <div id="kvsaas__cms-filter-modal">
+    <h4>Фильтры</h4>
+    <div class="row">
+      <label>№ контейнера</label>
+      <input type="number" id="kvsaas__cms-search-modal">
+    </div>
+    <div class="row">
+      <label>Тип</label>
+      <select id="kvsaas__cms-typeFilter-modal">
+        <option value="all">Все типы</option>
+        <option value="обычный">Обычный</option>
+        <option value="строительный">Строительный</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>Спец</label>
+      <select id="kvsaas__cms-specialFilter-modal">
+        <option value="all">Все спец</option>
+        <option value="ТО требуется">ТО требуется</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:6px; margin-top:8px;">
+      <button id="kvsaas__cms-filter-modal-apply" style="flex:1; padding:6px; border:none; border-radius:6px; background:#007bff; color:white;">Применить</button>
+      <button id="kvsaas__cms-filter-modal-close" style="flex:1; padding:6px; border:none; border-radius:6px; background:#6c757d; color:white;">Отмена</button>
+    </div>
   </div>
 </div>
 
@@ -408,11 +608,10 @@ L.marker(driverPos,{
 /* ---------------- СОСТОЯНИЕ ---------------- */
 
 let markers = {};
-let routing = null; // видимый маршрут
+let routing = null;
 let activeId = null;
 let viewedId = null;
-
-const routeInfo = {}; // id -> {distance, time}
+const routeInfo = {};
 
 /* ---------------- УТИЛИТЫ ---------------- */
 
@@ -440,7 +639,7 @@ function sortByDistance(arr) {
   });
 }
 
-/* ---------------- НЕЯВНЫЙ РАСЧЁТ МАРШРУТА (H1) ---------------- */
+/* ---------------- НЕЯВНЫЙ РАСЧЁТ МАРШРУТА ---------------- */
 
 function calculateRouteSilently(id) {
   const c = containers.find(x=>x.id===id);
@@ -505,7 +704,6 @@ function renderList(arr){
   counterEl.textContent = arr.length;
   renderMarkers(arr);
 }
-
 /* ---------------- РЕНДЕР МАРКЕРОВ ---------------- */
 
 function renderMarkers(arr){
@@ -571,6 +769,8 @@ function selectContainer(id){
 
   renderCards();
   renderList(sortByDistance(containers));
+
+  if (isMobile()) expandSidebar();
 }
 
 /* ---------------- РЕНДЕР КАРТОЧЕК ---------------- */
@@ -581,22 +781,22 @@ function renderCards(){
 
   if (viewedId === activeId) viewedId = null;
 
-  if(viewedId){
-    const c = containers.find(x=>x.id===viewedId);
+  if (viewedId) {
+    const c = containers.find(x => x.id === viewedId);
     if (c) viewedCardEl.appendChild(renderCard(c, false));
   }
 
-  if(activeId){
-    const c = containers.find(x=>x.id===activeId);
+  if (activeId) {
+    const c = containers.find(x => x.id === activeId);
     if (c) activeCardEl.appendChild(renderCard(c, true));
   }
 }
 
 /* ---------------- КАРТОЧКА ---------------- */
 
-function renderCard(c,isActive){
-  const div=document.createElement('div');
-  div.className='kvsaas__cms-card ' + (isActive?'kvsaas__cms-card-active':'');
+function renderCard(c, isActive) {
+  const div = document.createElement('div');
+  div.className = 'kvsaas__cms-card ' + (isActive ? 'kvsaas__cms-card-active' : '');
 
   const activeBadge = isActive
     ? '<span style="background:#cc6699;color:white;padding:2px 6px;border-radius:4px;font-size:12px;">В работе</span>'
@@ -611,7 +811,10 @@ function renderCard(c,isActive){
     distanceTag = `<div class="kvsaas__cms-distance-tag">${km} км (${mins} мин)</div>`;
   }
 
-  div.innerHTML=`
+  const backBtn = `<button class="kvsaas__cms-back-btn" onclick="mobileBackFromCard()">← Назад к списку</button>`;
+
+  div.innerHTML = `
+    ${backBtn}
     ${distanceTag}
     <h3>Контейнер №${c.number} ${activeBadge}</h3>
     <p>${special} ${c.description}</p>
@@ -656,12 +859,10 @@ function renderCard(c,isActive){
 
   return div;
 }
-
 /* ---------------- ВЗЯТЬ / ВЕРНУТЬ В РАБОТУ ---------------- */
 
 function takeToWork(id){
   activeId = id;
-
   calculateRouteSilently(id);
 
   document.querySelectorAll('.kvsaas__cms-container-item').forEach(el=>{
@@ -690,10 +891,10 @@ function routeTo(id){
 
   const showSteps = document.getElementById('kvsaas__cms-showSteps').checked;
 
-  if(routing){
+  if(routing && routing._container){
     map.removeControl(routing);
-    routing = null;
   }
+  routing = null;
 
   routing = L.Routing.control({
     waypoints:[
@@ -717,48 +918,178 @@ function routeTo(id){
 
   setTimeout(() => applyStepsVisibility(), 150);
 }
+/* ---------------- ФИЛЬТРЫ ---------------- */
 
-/* ---------------- ФИЛЬТР ---------------- */
-
-document.getElementById('kvsaas__cms-applyFilter').onclick = ()=>{
-  const searchVal = parseInt(document.getElementById('kvsaas__cms-search').value) || null;
-  const typeVal = document.getElementById('kvsaas__cms-typeFilter').value;
-  const specialVal = document.getElementById('kvsaas__cms-specialFilter').value;
+function applyFilterFromValues(searchVal, typeVal, specialVal){
+  const sVal = searchVal ? parseInt(searchVal) : null;
 
   const filtered = containers.filter(c=>{
     let ok = true;
-    if(searchVal) ok = ok && (c.id === searchVal);
+    if(sVal) ok = ok && (c.id === sVal);
     if(typeVal !== 'all') ok = ok && (c.type === typeVal);
     if(specialVal !== 'all') ok = ok && (c.special === specialVal);
     return ok;
   });
 
   renderList(sortByDistance(filtered));
+}
+
+document.getElementById('kvsaas__cms-applyFilter').onclick = ()=>{
+  const searchVal = document.getElementById('kvsaas__cms-search').value;
+  const typeVal = document.getElementById('kvsaas__cms-typeFilter').value;
+  const specialVal = document.getElementById('kvsaas__cms-specialFilter').value;
+  applyFilterFromValues(searchVal, typeVal, specialVal);
 };
 
-/* ---------------- САЙДБАР ---------------- */
+/* ---------------- МОДАЛКА ФИЛЬТРОВ ---------------- */
 
-document.getElementById('kvsaas__cms-toggle-sidebar').onclick = ()=>{
-  const listVisible = getComputedStyle(listEl).display !== 'none';
-  if(listVisible){
-    listEl.style.display = 'none';
-    viewedCardEl.style.display = 'none';
-    activeCardEl.style.display = 'none';
+const filterModalOverlay = document.getElementById('kvsaas__cms-filter-modal-overlay');
+
+document.getElementById('kvsaas__cms-openFilterModal').onclick = ()=>{
+  if (!isMobile()) return;
+
+  document.getElementById('kvsaas__cms-search-modal').value =
+    document.getElementById('kvsaas__cms-search').value;
+
+  document.getElementById('kvsaas__cms-typeFilter-modal').value =
+    document.getElementById('kvsaas__cms-typeFilter').value;
+
+  document.getElementById('kvsaas__cms-specialFilter-modal').value =
+    document.getElementById('kvsaas__cms-specialFilter').value;
+
+  filterModalOverlay.style.display='flex';
+};
+
+document.getElementById('kvsaas__cms-filter-modal-close').onclick = ()=>{
+  filterModalOverlay.style.display='none';
+};
+
+document.getElementById('kvsaas__cms-filter-modal-apply').onclick = ()=>{
+  const searchVal = document.getElementById('kvsaas__cms-search-modal').value;
+  const typeVal = document.getElementById('kvsaas__cms-typeFilter-modal').value;
+  const specialVal = document.getElementById('kvsaas__cms-specialFilter-modal').value;
+
+  document.getElementById('kvsaas__cms-search').value = searchVal;
+  document.getElementById('kvsaas__cms-typeFilter').value = typeVal;
+  document.getElementById('kvsaas__cms-specialFilter').value = specialVal;
+
+  applyFilterFromValues(searchVal, typeVal, specialVal);
+  filterModalOverlay.style.display='none';
+};
+/* ---------------- МОБИЛЬНЫЙ СЛАЙДЕР ---------------- */
+
+const sidebar = document.getElementById('kvsaas__cms-sidebar');
+const toggleSidebarBtn = document.getElementById('kvsaas__cms-toggle-sidebar');
+
+let sidebarExpanded = false;
+let dragStartY = null;
+let dragStartTranslate = 0;
+
+/* ВАЖНО: мобильный режим через CSS viewport */
+function isMobile(){
+  return matchMedia("(max-width: 600px)").matches;
+}
+
+function expandSidebar(){
+  if (!isMobile()) return;
+  sidebar.style.transform = 'translateY(0%)';
+  sidebarExpanded = true;
+}
+
+function collapseSidebar(){
+  if (!isMobile()) return;
+  sidebar.style.transform = 'translateY(55%)';
+  sidebarExpanded = false;
+}
+
+toggleSidebarBtn.onclick = ()=>{
+  if (isMobile()){
+    if (sidebarExpanded) collapseSidebar(); else expandSidebar();
   } else {
-    listEl.style.display = 'block';
-    viewedCardEl.style.display = 'block';
-    activeCardEl.style.display = 'block';
+    const listVisible = getComputedStyle(listEl).display !== 'none';
+    if(listVisible){
+      listEl.style.display = 'none';
+      viewedCardEl.style.display = 'none';
+      activeCardEl.style.display = 'none';
+    } else {
+      listEl.style.display = 'block';
+      viewedCardEl.style.display = 'block';
+      activeCardEl.style.display = 'block';
+    }
   }
 };
 
-/* ---------------- СКЛАД ---------------- */
+/* drag-поведение */
+function onSidebarTouchStart(e){
+  if (!isMobile()) return;
+  dragStartY = e.touches[0].clientY;
 
+  const matrix = window.getComputedStyle(sidebar).transform;
+  if (matrix && matrix !== 'none') {
+    const ty = parseFloat(matrix.split(',')[5]) || 0;
+    dragStartTranslate = ty;
+  } else {
+    dragStartTranslate = 0;
+  }
+}
+
+function onSidebarTouchMove(e){
+  if (!isMobile() || dragStartY === null) return;
+
+  const dy = e.touches[0].clientY - dragStartY;
+  const h = sidebar.offsetHeight;
+
+  let percent = (dragStartTranslate + dy) / h * 100;
+  if (percent < 0) percent = 0;
+  if (percent > 55) percent = 55;
+
+  sidebar.style.transform = `translateY(${percent}%)`;
+}
+
+function onSidebarTouchEnd(){
+  if (!isMobile()) return;
+
+  const matrix = window.getComputedStyle(sidebar).transform;
+  let ty = 0;
+
+  if (matrix && matrix !== 'none') {
+    ty = parseFloat(matrix.split(',')[5]) || 0;
+  }
+
+  const h = sidebar.offsetHeight;
+  const percent = ty / h * 100;
+
+  if (percent < 27.5) {
+    expandSidebar();
+  } else {
+    collapseSidebar();
+  }
+
+  dragStartY = null;
+}
+
+sidebar.addEventListener('touchstart', onSidebarTouchStart);
+sidebar.addEventListener('touchmove', onSidebarTouchMove);
+sidebar.addEventListener('touchend', onSidebarTouchEnd);
+
+/* автоскрытие панели при тапе по карте */
+map.on('click', ()=>{
+  if (isMobile()) collapseSidebar();
+});
+
+/* кнопка "Назад" в карточке */
+function mobileBackFromCard(){
+  if (!isMobile()) return;
+  viewedId = null;
+  renderCards();
+}
+
+/* склад */
 document.getElementById('kvsaas__cms-atWarehouse').onclick = ()=>{
   alert('Вы отметили своё нахождение на складе');
 };
 
-/* ---------------- ПОКАЗ/СКРЫТИЕ ПАНЕЛИ ---------------- */
-
+/* панель шагов */
 function applyStepsVisibility() {
   const show = document.getElementById('kvsaas__cms-showSteps').checked;
 
@@ -776,14 +1107,15 @@ function applyStepsVisibility() {
   }
 }
 
-document.getElementById('kvsaas__cms-showSteps').addEventListener('change', () => {
-  applyStepsVisibility();
-});
+document.getElementById('kvsaas__cms-showSteps')
+  .addEventListener('change', applyStepsVisibility);
 
 /* ---------------- ИНИЦИАЛИЗАЦИЯ ---------------- */
 
 renderList(sortByDistance(containers));
+
 </script>
 
 </body>
 </html>
+
