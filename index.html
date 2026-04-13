@@ -665,18 +665,22 @@ function calculateRouteSilently(id) {
       time: r.totalTime
     };
     renderCards();
-    silent.remove();
+    try {
+      if (silent._container) silent.remove();
+    } catch(e){}
   });
 
   silent.addTo(map);
 }
 
-/* ---------------- РЕНДЕР СПИСКА ---------------- */
+/* ---------------- DOM-ССЫЛКИ ---------------- */
 
 const listEl = document.getElementById('kvsaas__cms-container-list');
 const viewedCardEl = document.getElementById('kvsaas__cms-container-card');
 const activeCardEl = document.getElementById('kvsaas__cms-active-card');
 const counterEl = document.getElementById('kvsaas__cms-counter');
+
+/* ---------------- РЕНДЕР СПИСКА ---------------- */
 
 function renderList(arr){
   listEl.innerHTML='';
@@ -704,6 +708,7 @@ function renderList(arr){
   counterEl.textContent = arr.length;
   renderMarkers(arr);
 }
+
 /* ---------------- РЕНДЕР МАРКЕРОВ ---------------- */
 
 function renderMarkers(arr){
@@ -728,8 +733,7 @@ function renderMarkers(arr){
              style="background:${colorByType(c.type)};
                     border-color:${darken(colorByType(c.type))};"></div>
 
-        <div class="${tooltipClass} ${stateClass}"
-             data-id="${c.id}">
+        <div class="${tooltipClass} ${stateClass}" data-id="${c.id}">
           ${c.number}
         </div>
 
@@ -811,7 +815,7 @@ function renderCard(c, isActive) {
     distanceTag = `<div class="kvsaas__cms-distance-tag">${km} км (${mins} мин)</div>`;
   }
 
-  const backBtn = `<button class="kvsaas__cms-back-btn" onclick="mobileBackFromCard()">← Назад к списку</button>`;
+  const backBtn = `<button class="kvsaas__cms-back-btn" data-action="back">← Назад к списку</button>`;
 
   div.innerHTML = `
     ${backBtn}
@@ -822,20 +826,20 @@ function renderCard(c, isActive) {
     <div class="kvsaas__cms-button-group">
 
       ${isActive
-        ? `<button class="kvsaas__cms-return" onclick="removeFromWork(${c.id})" title="Вернуть из работы">
+        ? `<button class="kvsaas__cms-return" data-action="return" data-id="${c.id}" title="Вернуть из работы">
              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                <path d="M5 12h10" stroke="white" stroke-width="2" stroke-linecap="round"/>
                <path d="M9 8l-4 4 4 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
              </svg>
            </button>`
-        : `<button class="kvsaas__cms-take" onclick="takeToWork(${c.id})" title="Взять в работу">
+        : `<button class="kvsaas__cms-take" data-action="take" data-id="${c.id}" title="Взять в работу">
              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                <path d="M5 13l4 4 10-10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
              </svg>
            </button>`
       }
 
-      <button class="kvsaas__cms-route" onclick="routeTo(${c.id})" title="Показать маршрут">
+      <button class="kvsaas__cms-route" data-action="route" data-id="${c.id}" title="Показать маршрут">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
           <path d="M12 2l7 19-7-4-7 4z" stroke="black" stroke-width="2" stroke-linejoin="round"/>
         </svg>
@@ -848,9 +852,9 @@ function renderCard(c, isActive) {
         </svg>
 
         <div class="kvsaas__cms-scan-menu">
-          <div onclick="alert('NFC ${c.id}')">NFC</div>
-          <div onclick="alert('OCR ${c.id}')">OCR</div>
-          <div onclick="alert('QR ${c.id}')">QR</div>
+          <div data-action="scan-nfc" data-id="${c.id}">NFC</div>
+          <div data-action="scan-ocr" data-id="${c.id}">OCR</div>
+          <div data-action="scan-qr" data-id="${c.id}">QR</div>
         </div>
       </button>
 
@@ -859,6 +863,7 @@ function renderCard(c, isActive) {
 
   return div;
 }
+
 /* ---------------- ВЗЯТЬ / ВЕРНУТЬ В РАБОТУ ---------------- */
 
 function takeToWork(id){
@@ -891,8 +896,10 @@ function routeTo(id){
 
   const showSteps = document.getElementById('kvsaas__cms-showSteps').checked;
 
-  if(routing && routing._container){
-    map.removeControl(routing);
+  if(routing){
+    try {
+      if (routing._container) map.removeControl(routing);
+    } catch(e){}
   }
   routing = null;
 
@@ -918,6 +925,7 @@ function routeTo(id){
 
   setTimeout(() => applyStepsVisibility(), 150);
 }
+
 /* ---------------- ФИЛЬТРЫ ---------------- */
 
 function applyFilterFromValues(searchVal, typeVal, specialVal){
@@ -976,6 +984,7 @@ document.getElementById('kvsaas__cms-filter-modal-apply').onclick = ()=>{
   applyFilterFromValues(searchVal, typeVal, specialVal);
   filterModalOverlay.style.display='none';
 };
+
 /* ---------------- МОБИЛЬНЫЙ СЛАЙДЕР ---------------- */
 
 const sidebar = document.getElementById('kvsaas__cms-sidebar');
@@ -985,7 +994,6 @@ let sidebarExpanded = false;
 let dragStartY = null;
 let dragStartTranslate = 0;
 
-/* ВАЖНО: мобильный режим через CSS viewport */
 function isMobile(){
   return matchMedia("(max-width: 600px)").matches;
 }
@@ -1019,7 +1027,6 @@ toggleSidebarBtn.onclick = ()=>{
   }
 };
 
-/* drag-поведение */
 function onSidebarTouchStart(e){
   if (!isMobile()) return;
   dragStartY = e.touches[0].clientY;
@@ -1072,24 +1079,26 @@ sidebar.addEventListener('touchstart', onSidebarTouchStart);
 sidebar.addEventListener('touchmove', onSidebarTouchMove);
 sidebar.addEventListener('touchend', onSidebarTouchEnd);
 
-/* автоскрытие панели при тапе по карте */
 map.on('click', ()=>{
   if (isMobile()) collapseSidebar();
 });
 
-/* кнопка "Назад" в карточке */
+/* ---------------- КНОПКА "НАЗАД" ---------------- */
+
 function mobileBackFromCard(){
   if (!isMobile()) return;
   viewedId = null;
   renderCards();
 }
 
-/* склад */
+/* ---------------- СКЛАД ---------------- */
+
 document.getElementById('kvsaas__cms-atWarehouse').onclick = ()=>{
   alert('Вы отметили своё нахождение на складе');
 };
 
-/* панель шагов */
+/* ---------------- ПОКАЗ/СКРЫТИЕ ШАГОВ ---------------- */
+
 function applyStepsVisibility() {
   const show = document.getElementById('kvsaas__cms-showSteps').checked;
 
@@ -1110,6 +1119,38 @@ function applyStepsVisibility() {
 document.getElementById('kvsaas__cms-showSteps')
   .addEventListener('change', applyStepsVisibility);
 
+/* ---------------- ДЕЛЕГИРОВАНИЕ СОБЫТИЙ ---------------- */
+
+document.addEventListener("click", (e) => {
+  const actionEl = e.target.closest("[data-action]");
+  if (!actionEl) return;
+
+  const action = actionEl.dataset.action;
+  const id = actionEl.dataset.id ? parseInt(actionEl.dataset.id) : null;
+
+  if (action === "take" && id != null) {
+    takeToWork(id);
+  }
+  else if (action === "return" && id != null) {
+    removeFromWork(id);
+  }
+  else if (action === "route" && id != null) {
+    routeTo(id);
+  }
+  else if (action === "back") {
+    mobileBackFromCard();
+  }
+  else if (action === "scan-nfc" && id != null) {
+    alert("NFC " + id);
+  }
+  else if (action === "scan-ocr" && id != null) {
+    alert("OCR " + id);
+  }
+  else if (action === "scan-qr" && id != null) {
+    alert("QR " + id);
+  }
+});
+
 /* ---------------- ИНИЦИАЛИЗАЦИЯ ---------------- */
 
 renderList(sortByDistance(containers));
@@ -1118,4 +1159,3 @@ renderList(sortByDistance(containers));
 
 </body>
 </html>
-
